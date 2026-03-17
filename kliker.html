@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Mega Kliker Sigma Edition + KODY</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: radial-gradient(circle, #ffcc00, #ff8800);
+            color: white;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #score-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #score {
+            font-size: 70px;
+            font-weight: bold;
+            text-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+        }
+
+        #click-button {
+            font-size: 160px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));
+        }
+
+        #click-button:hover { transform: scale(1.1); }
+        #click-button:active { transform: scale(0.9); }
+
+        #upgrade-section, #code-section {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 300px;
+        }
+
+        .upgrade-btn, #submit-code {
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #ffffff;
+            color: #ff8800;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #code-input {
+            padding: 10px;
+            border-radius: 50px;
+            border: none;
+            text-align: center;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .upgrade-btn:disabled {
+            background-color: #888;
+            color: #bbb;
+            cursor: not-allowed;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-120px); opacity: 0; }
+        }
+
+        .floating-text {
+            position: absolute;
+            font-weight: bold;
+            color: white;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="score-container">
+        <div id="score">0</div>
+        <div id="auto-status" style="font-size: 18px; color: rgba(255,255,255,0.8);">Automatyczne punkty: 0/s</div>
+    </div>
+    
+    <button id="click-button">🍪</button>
+
+    <div id="upgrade-section">
+        <button id="upgrade-btn" class="upgrade-btn">Ulepsz klik | Koszt: 10</button>
+        <button id="auto-btn" class="upgrade-btn" style="color: #9c27b0;">🤖 AUTO-KLIKER | Koszt: 1M</button>
+    </div>
+
+    <div id="code-section">
+        <input type="text" id="code-input" placeholder="Wpisz kod tutaj...">
+        <button id="submit-code">Zatwierdź Kod</button>
+    </div>
+
+    <script>
+        let score = parseInt(localStorage.getItem('score')) || 0;
+        let clickValue = parseInt(localStorage.getItem('clickValue')) || 1;
+        let upgradeCost = parseInt(localStorage.getItem('upgradeCost')) || 10;
+        let autoValue = parseInt(localStorage.getItem('autoValue')) || 0;
+        let usedCodes = JSON.parse(localStorage.getItem('usedCodes')) || [];
+
+        const scoreDisplay = document.getElementById('score');
+        const autoDisplay = document.getElementById('auto-status');
+        const clickBtn = document.getElementById('click-button');
+        const upgradeBtn = document.getElementById('upgrade-btn');
+        const autoBtn = document.getElementById('auto-btn');
+        const codeInput = document.getElementById('code-input');
+        const submitCodeBtn = document.getElementById('submit-code');
+
+        function save() {
+            localStorage.setItem('score', score);
+            localStorage.setItem('clickValue', clickValue);
+            localStorage.setItem('upgradeCost', upgradeCost);
+            localStorage.setItem('autoValue', autoValue);
+            localStorage.setItem('usedCodes', JSON.stringify(usedCodes));
+        }
+
+        function updateDisplay() {
+            scoreDisplay.innerText = Math.floor(score).toLocaleString();
+            upgradeBtn.innerText = "Ulepsz klik (+" + 1 + ") | Koszt: " + upgradeCost.toLocaleString();
+            autoDisplay.innerText = "Automatyczne punkty: " + autoValue.toLocaleString() + "/s";
+            upgradeBtn.disabled = score < upgradeCost;
+            autoBtn.disabled = score < 1000000;
+        }
+
+        clickBtn.addEventListener('click', (e) => {
+            score += clickValue;
+            updateDisplay();
+            save();
+            const popup = document.createElement('div');
+            popup.className = 'floating-text';
+            popup.innerText = "+" + clickValue;
+            popup.style.left = e.pageX + 'px';
+            popup.style.top = e.pageY + 'px';
+            document.body.appendChild(popup);
+            setTimeout(() => popup.remove(), 800);
+        });
+
+        upgradeBtn.addEventListener('click', () => {
+            if (score >= upgradeCost) {
+                score -= upgradeCost;
+                clickValue++;
+                upgradeCost = Math.round(upgradeCost * 1.7);
+                updateDisplay();
+                save();
+            }
+        });
+
+        autoBtn.addEventListener('click', () => {
+            if (score >= 1000000) {
+                score -= 1000000;
+                autoValue += 50000;
+                updateDisplay();
+                save();
+            }
+        });
+
+        // SYSTEM KODÓW
+        submitCodeBtn.addEventListener('click', () => {
+            const code = codeInput.value.toLowerCase().trim();
+            
+            if (code === "sigma") {
+                if (!usedCodes.includes("sigma")) {
+                    score += 100000;
+                    usedCodes.push("sigma");
+                    alert("KOD ZAAKCEPTOWANY! +100,000 punktów sigmy!");
+                    updateDisplay();
+                    save();
+                } else {
+                    alert("Ten kod został już wykorzystany!");
+                }
+            } else {
+                alert("Nieprawidłowy kod!");
+            }
+            codeInput.value = "";
+        });
+
+        setInterval(() => {
+            if (autoValue > 0) {
+                score += autoValue;
+                updateDisplay();
+                save();
+            }
+        }, 1000);
+
+        updateDisplay();
+    </script>
+</body>
+</html>
